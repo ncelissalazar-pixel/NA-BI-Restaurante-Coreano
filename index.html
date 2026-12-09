@@ -180,6 +180,12 @@ footer{background:var(--ink);color:var(--bg);border-top:0;margin-top:34px;paddin
 .nv.l{left:8px}.nv.r{right:8px}
 @media (hover:none){.nv{display:none}}
 </style>
+<style>
+.gi{display:grid;grid-template-columns:72px 1fr;gap:10px;background:var(--cream);border:2px solid var(--line);border-radius:12px;padding:8px;margin:8px 0}
+.gt{width:72px;height:72px;border-radius:8px;overflow:hidden;background:var(--bg);display:grid;place-items:center;font-size:11px;color:var(--mut)}
+.gt img{width:100%;height:100%;object-fit:cover}
+.gb{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;align-items:center}.gb label{cursor:pointer}
+</style>
 </head>
 <body>
 <header><div class="wrap nav">
@@ -256,11 +262,28 @@ $('#ov').onclick=closeAll;document.addEventListener('keydown',e=>{if(e.key==='Es
 /* ---------- Menú del cliente ---------- */
 function unit(l){const p=prod(l.id);return p.p+Object.entries(l.opt||{}).reduce((s,[k,v])=>s+((p.o?.[k]||[]).find(x=>x[0]===v)?.[1]||0),0)}
 const slug=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-');
-function car(p){const fl=(p.o&&p.o[p.sl])||[];return `<div class="sw" tabindex="0" aria-label="Desliza para ver los sabores">${fl.map(([n])=>{const k=p.k+'-'+slug(n),src=EMB[k]||('fotos/'+k+'.jpg');return `<div class="sl"><span class="mt">Foto pendiente</span><img src="${esc(src)}" alt="${esc(p.n)} de ${esc(n)}" loading="lazy" onerror="this.remove()"><span class="nm">${esc(n)}</span></div>`}).join('')}</div><button type="button" class="nv l" data-dir="-1" aria-label="Sabor anterior">‹</button><button type="button" class="nv r" data-dir="1" aria-label="Sabor siguiente">›</button><div class="dots" aria-hidden="true">${fl.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`}
+const rs=u=>u&&u.startsWith('fotos/')?(EMB[u.replace('fotos/','').replace('.jpg','')]||u):u;
+const gl=p=>p.sl||(p.imgs&&p.imgs.length>1);
+function car(p){const opt=!!p.sl,fl=(p.o&&p.o[p.sl])||[];
+const L=(p.imgs&&p.imgs.length)?p.imgs.map(x=>({u:rs(x.u),t:x.t})):fl.map(([n])=>{const k=(p.k||'x')+'-'+slug(n);return{u:EMB[k]||('fotos/'+k+'.jpg'),t:n}});
+return `<div class="sw" tabindex="0" ${opt?`data-g="${esc(p.sl)}"`:''} aria-label="Desliza para ver más fotos">${L.map(x=>`<div class="sl"><span class="mt">Foto pendiente</span>${x.u?`<img src="${esc(x.u)}" alt="${esc(p.n)}${x.t?' · '+esc(x.t):''}" loading="lazy" onerror="this.remove()">`:''}${opt&&x.t?`<span class="nm">${esc(x.t)}</span>`:''}</div>`).join('')}</div><button type="button" class="nv l" data-dir="-1" aria-label="Foto anterior">‹</button><button type="button" class="nv r" data-dir="1" aria-label="Foto siguiente">›</button><div class="dots" aria-hidden="true">${L.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`}
+/* ---- catálogo compartido (Supabase: tabla catalog + bucket fotos) ---- */
+async function loadCatalog(){if(!sb)return;try{const{data,error}=await sb.from('catalog').select('id,data').order('id');if(error||!data||!data.length)return;
+const pr=data.filter(r=>r.id>0).map(r=>r.data),c=data.find(r=>r.id===0);if(pr.length)S.products=pr;if(c&&c.data&&c.data.cfg)S.cfg=Object.assign({},S.cfg,c.data.cfg,{pin:S.cfg.pin});
+renderMenu();updBar();if(authed&&!$('#vAdmin').classList.contains('hid'))renderAdmin()}catch(e){}}
+async function upImg(u,pid){if(!sb||!u||!u.startsWith('data:'))return u;try{const b=await(await fetch(u)).blob(),path=pid+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.jpg';const r=await sb.storage.from('fotos').upload(path,b,{contentType:'image/jpeg'});if(r.error)throw r.error;return sb.storage.from('fotos').getPublicUrl(path).data.publicUrl}catch(e){upImg.err=e.message||'error';return u}}
+upImg.err='';
+async function pushProd(p){if(!sb)return'Se guardó solo en este navegador (no hay conexión con el servicio).';const{error}=await sb.from('catalog').upsert({id:p.id,data:p});if(error)return'Se guardó solo en este navegador: '+error.message+'. ¿Ya creaste la tabla "catalog" en Supabase?';if(upImg.err)return'El producto se publicó, pero alguna foto no se pudo subir ('+upImg.err+'). ¿Ya creaste el bucket "fotos"?';return''}
+async function cloudDel(id){if(!sb)return;const{error}=await sb.from('catalog').delete().eq('id',id);if(error)alert('Se quitó aquí, pero no de la nube: '+error.message)}
+async function pushCfg(){if(!sb||!authed)return;const c=Object.assign({},S.cfg);delete c.pin;const{error}=await sb.from('catalog').upsert({id:0,data:{cfg:c}});if(error)alert('Los ajustes se guardaron solo en este navegador: '+error.message)}
+async function publishAll(b){if(!sb||!authed)return alert('Primero entra con tu correo y contraseña.');b.disabled=true;b.textContent='Publicando…';upImg.err='';const rows=[];
+for(const p of S.products){const q=JSON.parse(JSON.stringify(p));if(q.imgs){for(const x of q.imgs)x.u=await upImg(x.u,q.id);q.img=(q.imgs.find(x=>x.u)||{}).u||q.img}rows.push({id:q.id,data:q})}
+const c=Object.assign({},S.cfg);delete c.pin;rows.push({id:0,data:{cfg:c}});const{error}=await sb.from('catalog').upsert(rows);b.disabled=false;b.textContent='☁ Publicar catálogo para los clientes';
+if(error)alert('No se pudo publicar: '+error.message+'\n\nSi es la primera vez, crea la tabla "catalog" en Supabase con el SQL indicado.');else{toast('Catálogo publicado para los clientes');loadCatalog()}}
 function renderMenu(){const cf=S.cfg;$('#promo').textContent=(cf.pct>0?cf.pct+'% de descuento desde '+money(cf.min)+' · ':'')+'Envío '+money(cf.ship)+' · Recojo en local gratis';
 $('#chips').innerHTML=['Todos',...CATS].map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${c===cat}">${EM[c]||'🍽️'} ${c}</button>`).join('');
 const q=nz(($('#srch')?.value||'').trim());const L=S.products.filter(p=>(cat==='Todos'||p.c===cat)&&(!q||nz(p.n+' '+p.d).includes(q)));
-$('#grid').innerHTML=L.length?L.map(p=>`<article class="card ${p.av?'':'off'}" data-id="${p.id}"><div class="ph">${p.sl?car(p):'<span>Foto pendiente</span>'}${p.img&&!p.sl?`<img src="${esc(im(p))}" alt="${esc(p.n)}" loading="lazy" onerror="this.remove()">`:''}<span class="tag ${p.av?'':'x'}">${p.av?'Disponible':'Agotado'}</span>${POP.includes(p.id)&&p.av?'<span class="tag r">Recomendado</span>':''}</div>
+$('#grid').innerHTML=L.length?L.map(p=>`<article class="card ${p.av?'':'off'}" data-id="${p.id}"><div class="ph">${gl(p)?car(p):'<span>Foto pendiente</span>'}${p.img&&!gl(p)?`<img src="${esc(im(p))}" alt="${esc(p.n)}" loading="lazy" onerror="this.remove()">`:''}<span class="tag ${p.av?'':'x'}">${p.av?'Disponible':'Agotado'}</span>${POP.includes(p.id)&&p.av?'<span class="tag r">Recomendado</span>':''}</div>
 <div class="cb"><span class="c" data-k="${CATS.indexOf(p.c)}">${esc(p.c)}</span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p>
 ${Object.entries(p.o||{}).map(([k,v])=>`<label>${k}<select data-o="${k}">${v.map(x=>`<option value="${esc(x[0])}">${esc(x[0])}${x[1]?' (+'+money(x[1])+')':''}</option>`).join('')}</select></label>`).join('')}
 <b class="pr">${money(p.p)}</b>
@@ -326,29 +349,48 @@ ${S.orders.length?S.orders.map((o,i)=>`<div class="ord"><div class="top"><b>${es
 <div style="font-size:14px;color:var(--mut)">${esc(o.name)} · ${esc(o.mode)}</div>
 <div class="row" style="margin-top:8px"><select data-st="${i}" aria-label="Estado">${ST.map((s,k)=>`<option value="${k}" ${o.status===k?'selected':''}>${s}</option>`).join('')}</select><button class="chip" data-det="${i}">Detalle</button></div>
 ${open[o.code]?`<div class="det">${esc(o.phone)}${o.addr?' · '+esc(o.addr):''}<br>${o.items.map(x=>`${x.q} × ${esc(x.n)}${x.opt?' ('+esc(x.opt)+')':''} — ${money(x.u*x.q)}`).join('<br>')}<br>Subtotal ${money(o.sub)} · Desc. ${money(o.disc)} · Envío ${money(o.ship)}<br>${o.pm==='Yape'?`Código de operación: <b>${esc(o.op)}</b> · <button class="lk" data-pay="${i}">${o.paid?'Marcar como no verificado':'Confirmar pago recibido'}</button><br>`:''}<button class="lk" data-sum="${i}">Ver resumen y WhatsApp</button> · <button class="lk" data-delo="${i}">Eliminar pedido</button></div>`:''}</div>`).join(''):'<div class="note">Aún no hay pedidos registrados.</div>'}`;
-if(tab==='prd')h+=`<h2>Productos</h2><button class="pill" data-edit="new" style="margin-bottom:12px">+ Agregar producto</button>${S.products.map(p=>`<div class="prow"><div class="th">${p.img?`<img src="${esc(im(p))}" alt="">`:''}</div><div><b>${esc(p.n)}</b><br><small style="color:var(--mut)">${esc(p.c)} · ${money(p.p)} · ${p.av?'Disponible':'Agotado'}</small></div><div><button class="lk" data-edit="${p.id}">Editar</button><br><button class="lk" data-delp="${p.id}">Eliminar</button></div></div>`).join('')}`;
+if(tab==='prd')h+=`<h2>Productos</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="pill" data-edit="new">+ Agregar producto</button><button class="pill o" data-pub>☁ Publicar catálogo para los clientes</button></div><div class="note">Cada producto que guardas se publica para los clientes. Pulsa "Publicar catálogo" la primera vez, o si cambiaste varios productos.</div>${S.products.map(p=>`<div class="prow"><div class="th">${p.img?`<img src="${esc(im(p))}" alt="">`:''}</div><div><b>${esc(p.n)}</b><br><small style="color:var(--mut)">${esc(p.c)} · ${money(p.p)} · ${p.av?'Disponible':'Agotado'}</small></div><div><button class="lk" data-edit="${p.id}">Editar</button><br><button class="lk" data-delp="${p.id}">Eliminar</button></div></div>`).join('')}`;
 if(tab==='aju'){const c=S.cfg;h+=`<h2>Ajustes</h2><div class="fm"><div class="gr2"><div><label>Costo de envío (S/)</label><input id="a1" type="number" min="0" step="0.5" value="${c.ship}"></div><div><label>Descuento (%)</label><input id="a2" type="number" min="0" max="90" value="${c.pct}"></div><div><label>Descuento desde (S/)</label><input id="a3" type="number" min="0" value="${c.min}"></div><div><label>WhatsApp (con código 51)</label><input id="a4" type="tel" value="${esc(c.wa)}"></div><div><label>Número de Yape</label><input id="a6" type="tel" value="${esc(c.yapeNum)}"></div><div><label>Titular de Yape</label><input id="a7" type="text" value="${esc(c.yapeName)}"></div></div><label>Código QR de Yape (imagen)${c.yapeQR?' · ya cargado':''}</label><input type="file" id="a8" accept="image/*"><button class="big-btn" data-saveset>Guardar ajustes</button>
 
 <button class="big-btn" style="background:transparent;color:var(--red);border:2px solid var(--red)" data-reset>Restablecer todos los datos de demostración</button></div>`}
 v.innerHTML=h+'</div><div class="note">Los pedidos se guardan en la nube. Los productos y ajustes todavía se guardan solo en este navegador.</div>'}
-function editForm(id){const p=id==='new'?{n:'',d:'',p:0,c:CATS[0],av:1,img:''}:prod(id);
+function galInit(p){if(p.imgs&&p.imgs.length)return p.imgs.map(x=>({u:x.u||'',t:x.t||''}));
+if(p.sl&&p.o&&p.o[p.sl])return p.o[p.sl].map(([n])=>{const k=(p.k||'x')+'-'+slug(n);return{u:EMB[k]?'fotos/'+k+'.jpg':'',t:n}});
+return p.img?[{u:p.img,t:''}]:[]}
+function galDraw(){$('#gal').innerHTML=_gal.length?_gal.map((g,i)=>`<div class="gi"><div class="gt">${g.u?`<img src="${esc(rs(g.u))}" alt="">`:'<span>Sin foto</span>'}</div><div><input type="text" data-gt="${i}" value="${esc(g.t)}" placeholder="Nombre (ej. Fresa)" aria-label="Nombre de la foto ${i+1}"><div class="gb"><label class="lk">${g.u?'Cambiar foto':'Subir foto'}<input type="file" accept="image/*" data-gf="${i}" hidden></label><button type="button" class="lk" data-ga="up" data-i="${i}" aria-label="Mover antes">↑</button><button type="button" class="lk" data-ga="dn" data-i="${i}" aria-label="Mover después">↓</button><button type="button" class="lk" data-ga="del" data-i="${i}">Quitar</button></div></div></div>`).join(''):'<div class="note">Aún no hay fotos. Pulsa "Agregar fotos".</div>'}
+function editForm(id){const p=id==='new'?{n:'',d:'',p:0,c:CATS[0],av:1}:prod(id);_gal=galInit(p);const on=!!p.sl;
 $('#modal').innerHTML=`<div class="dh"><h2>${id==='new'?'Nuevo producto':'Editar producto'}</h2><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="pad fm">
 <label>Nombre</label><input id="e1" type="text" value="${esc(p.n)}"><label>Descripción</label><textarea id="e2" rows="2">${esc(p.d)}</textarea>
 <div class="gr2"><div><label>Precio (S/)</label><input id="e3" type="number" min="0" step="0.5" value="${p.p}"></div><div><label>Categoría</label><select id="e4">${CATS.map(c=>`<option ${p.c===c?'selected':''}>${c}</option>`).join('')}</select></div></div>
 <label><input type="checkbox" id="e5" ${p.av?'checked':''}> Disponible</label>
-<label>Foto real del producto (subir archivo)</label><input type="file" id="e6" accept="image/*">
-<label>o dirección de la imagen (si está en tu mismo sitio, ej. fotos/bibimbap.jpg)</label><input id="e7" type="text" value="${p.img&&!p.img.startsWith('data:')?esc(p.img):''}">
-<div id="pv" style="margin-top:8px">${p.img?`<img src="${esc(p.img)}" alt="" style="max-width:120px;border-radius:6px">`:''}</div><div class="err" id="eerr"></div>
-<button class="big-btn" data-saveprod="${id}">Guardar producto</button></div>`;$('#modal').classList.add('on');ov(true);
-window._img=p.img||'';
-$('#e6').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);window._img=c.toDataURL('image/jpeg',.8);$('#pv').innerHTML=`<img src="${window._img}" alt="" style="max-width:120px;border-radius:6px">`};im.src=r.result};r.readAsDataURL(f)}}
-function saveProd(id){const n=$('#e1').value.trim(),pr=parseFloat($('#e3').value);
-if(!n)return $('#eerr').textContent='Escribe el nombre.';if(!(pr>=0))return $('#eerr').textContent='Escribe un precio válido.';
-const url=$('#e7').value.trim(),img=url&&window._img===(id!=='new'?prod(id).img:'')?url:(window._img&&window._img.startsWith('data:')&&!url?window._img:(url||window._img));
-const d={n,d:$('#e2').value.trim(),p:pr,c:$('#e4').value,av:$('#e5').checked?1:0,img};
-const old=JSON.stringify(S.products);
-if(id==='new'){d.id=Math.max(0,...S.products.map(p=>p.id))+1;if(d.c==='Corn dogs')d.o=CD;S.products.push(d)}else Object.assign(prod(id),d);
-if(!save()){S.products=JSON.parse(old);return}closeAll();renderAdmin();renderMenu();toast('Producto guardado')}
+<label>Fotos del producto</label><div class="note" style="margin:0 0 8px">Sube una o varias fotos. Si hay más de una, el cliente las desliza con el dedo.</div>
+<input type="file" id="e6" accept="image/*" multiple><div id="gal"></div>
+<label><input type="checkbox" id="e8" ${on?'checked':''}> Cada foto es una opción que el cliente elige (sabores, tipos…)</label>
+<div id="e9w" class="${on?'':'hid'}"><label>Nombre de la opción</label><input id="e9" type="text" value="${esc(p.sl||'Sabor')}"><div class="note">Escribe un nombre distinto debajo de cada foto: ese nombre es lo que el cliente elige.</div></div>
+<div class="err" id="eerr"></div><button class="big-btn" data-saveprod="${id}">Guardar producto</button></div>`;
+$('#modal').classList.add('on');ov(true);galDraw();
+$('#e6').onchange=e=>{[...e.target.files].forEach(f=>shrink(f,720,u=>{_gal.push({u,t:''});galDraw()}));e.target.value=''};
+$('#e8').onchange=e=>$('#e9w').classList.toggle('hid',!e.target.checked);
+const g=$('#gal');
+g.oninput=e=>{if(e.target.dataset.gt!==undefined)_gal[+e.target.dataset.gt].t=e.target.value};
+g.onchange=e=>{const t=e.target;if(t.dataset.gf!==undefined){const i=+t.dataset.gf;shrink(t.files[0],720,u=>{_gal[i].u=u;galDraw()})}};
+g.onclick=e=>{const b=e.target.closest('[data-ga]');if(!b)return;const i=+b.dataset.i,a=b.dataset.ga;if(a==='del')_gal.splice(i,1);else{const j=a==='up'?i-1:i+1;if(j<0||j>=_gal.length)return;[_gal[i],_gal[j]]=[_gal[j],_gal[i]]}galDraw()}}
+let _gal=[];
+async function saveProd(id){const n=$('#e1').value.trim(),pr=parseFloat($('#e3').value),e=$('#eerr'),opt=$('#e8').checked,gn=$('#e9').value.trim()||'Sabor';
+const G=_gal.filter(g=>g.u||(opt&&g.t.trim()));
+if(!n)return e.textContent='Escribe el nombre.';if(!(pr>=0))return e.textContent='Escribe un precio válido.';
+if(opt){const L=G.map(g=>g.t.trim());if(G.length<2||L.some(x=>!x)||new Set(L).size<L.length)return e.textContent='Con opciones, pon al menos 2 fotos y un nombre distinto debajo de cada una.'}
+const btn=document.querySelector('[data-saveprod]');btn.disabled=true;btn.textContent='Guardando…';upImg.err='';
+const pid=id==='new'?Math.max(0,...S.products.map(p=>p.id))+1:id,old=id==='new'?null:prod(id),imgs=[];
+for(const g of G)imgs.push({u:await upImg(g.u,pid),t:g.t.trim()});
+const o=Object.assign({},old&&old.o);if(old&&old.sl)delete o[old.sl];
+const np={id:pid,n,d:$('#e2').value.trim(),p:pr,c:$('#e4').value,av:$('#e5').checked?1:0,imgs,img:(imgs.find(x=>x.u)||{}).u||''};
+if(opt){o[gn]=imgs.map(x=>[x.t,0]);np.sl=gn}
+if(id==='new'&&np.c==='Corn dogs')Object.assign(o,CD);
+if(Object.keys(o).length)np.o=o;
+const bk=JSON.stringify(S.products),ix=S.products.findIndex(p=>p.id==pid);ix<0?S.products.push(np):S.products[ix]=np;
+if(!save()){S.products=JSON.parse(bk);btn.disabled=false;btn.textContent='Guardar producto';return}
+const msg=await pushProd(np);closeAll();renderAdmin();renderMenu();if(msg)alert(msg);else toast('Producto publicado para los clientes')}
 
 function payHTML(){if(pm!=='Yape')return '';const c=S.cfg;return `<div class="note" style="border-style:solid"><b>Paga con Yape</b><br>Yapea <b>${money(calc().total)}</b> al <b>${esc(c.yapeNum)}</b> (${esc(c.yapeName)}).${c.yapeQR?`<br><img src="${esc(c.yapeQR)}" alt="QR de Yape" style="width:150px;margin:8px 0;border-radius:6px">`:''}<br>Después escribe el código de operación del comprobante. El restaurante verificará tu pago.</div><label for="co">Código de operación de Yape</label><input id="co" type="text" inputmode="numeric" maxlength="12" placeholder="Ej. 12345678">`}
 function upPay(){const w=$('#ypw');if(w){const v=$('#co')?.value;w.innerHTML=payHTML();if(v&&$('#co'))$('#co').value=v}}
@@ -373,14 +415,14 @@ if(d.sum){$('#modal').innerHTML=summary(S.orders[d.sum],false);$('#modal').class
 if(d.delo&&confirm('¿Eliminar este pedido?')){const o=S.orders[d.delo];sb.from('orders').delete().eq('id',o.id).then(({error})=>{if(error)return toast('No se pudo eliminar');S.orders.splice(d.delo,1);renderAdmin()})}
 if(d.edit)editForm(d.edit==='new'?'new':+d.edit);
 if(d.saveprod)saveProd(d.saveprod==='new'?'new':+d.saveprod);
-if(d.delp&&confirm('¿Eliminar este producto del menú?')){S.products=S.products.filter(p=>p.id!=d.delp);save();renderAdmin();renderMenu()}
-if('saveset'in d){const c=S.cfg;c.ship=Math.max(0,+$('#a1').value||0);c.pct=Math.min(90,Math.max(0,+$('#a2').value||0));c.min=Math.max(0,+$('#a3').value||0);c.wa=$('#a4').value.replace(/\D/g,'')||c.wa;c.yapeNum=$('#a6').value.replace(/\D/g,'')||c.yapeNum;c.yapeName=$('#a7').value.trim()||c.yapeName;save();toast('Ajustes guardados')}
+if(d.delp&&confirm('¿Eliminar este producto del menú?')){S.products=S.products.filter(p=>p.id!=d.delp);save();renderAdmin();renderMenu();cloudDel(d.delp)}
+if('saveset'in d){const c=S.cfg;c.ship=Math.max(0,+$('#a1').value||0);c.pct=Math.min(90,Math.max(0,+$('#a2').value||0));c.min=Math.max(0,+$('#a3').value||0);c.wa=$('#a4').value.replace(/\D/g,'')||c.wa;c.yapeNum=$('#a6').value.replace(/\D/g,'')||c.yapeNum;c.yapeName=$('#a7').value.trim()||c.yapeName;save();pushCfg();toast('Ajustes guardados')}
 if('seed'in d){[['Lucía Rojas','987654321','Entrega a domicilio',[['Bibimbap',2,28],['Bubble tea de taro',2,14]],1],['Marco Díaz','976543210','Recojo en local',[['Corn Dog a tu gusto',3,14],['Gaseosa personal',3,5]],0],['Ana Vega','965432109','Entrega a domicilio',[['Pollo frito coreano',2,30],['Tteokbokki',1,22]],2]].forEach(([n,p,m,it,s])=>{const sub=it.reduce((a,x)=>a+x[1]*x[2],0),c=S.cfg,disc=sub>=c.min?sub*c.pct/100:0,ship=m==='Recojo en local'?0:+c.ship;S.orders.unshift({code:'NB-'+String(S.seq++).padStart(4,'0'),date:'(ejemplo)',name:n,phone:p,mode:m,addr:m==='Recojo en local'?'':'Jr. Dos de Mayo 123, Huánuco (demo)',status:s,items:it.map(x=>({n:x[0],q:x[1],u:x[2],opt:''})),sub,disc,ship,total:sub-disc+ship})});save();tab='ped';renderAdmin();toast('Pedidos de ejemplo cargados')}
 if('reset'in d&&confirm('Se restablecerán los productos y ajustes de este navegador. ¿Continuar?')){S=JSON.parse(JSON.stringify(DEF));save();cart=[];updBar();renderAdmin();renderMenu();toast('Datos restablecidos');loadOrders()}
 });
 document.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.st!==undefined){const o=S.orders[t.dataset.st],nv=+t.value;sb.from('orders').update({status:nv}).eq('id',o.id).then(({error})=>{if(error)return toast('No se pudo actualizar');o.status=nv;renderAdmin();toast('Estado actualizado')})}
-if(t.name==='md'){mode=t.value;$('#adw').classList.toggle('hid',mode==='Recojo en local');$('#tot').innerHTML=totalsHTML();upPay()}if(t.name==='pm'){pm=t.value;upPay()}if(t.id==='a8')shrink(t.files[0],500,u=>{S.cfg.yapeQR=u;if(save())toast('QR guardado')})});
+if(t.name==='md'){mode=t.value;$('#adw').classList.toggle('hid',mode==='Recojo en local');$('#tot').innerHTML=totalsHTML();upPay()}if(t.name==='pm'){pm=t.value;upPay()}if(t.id==='a8')shrink(t.files[0],500,u=>{S.cfg.yapeQR=u;if(save()){toast('QR guardado');pushCfg()}})});
 function route(){const a=location.hash==='#admin';$('#vClient').classList.toggle('hid',a);$('#vAdmin').classList.toggle('hid',!a);$('#bar').style.visibility=a?'hidden':'';$('#cartTop').classList.toggle('hid',a);$('#navMode').textContent=a?'Volver al menú':'Acceso empresa';$('#navMode').href=a?'#':'#admin';closeAll();if(a)renderAdmin();window.scrollTo(0,0)}
 async function doLogin(){const pe=$('#perr'),em=$('#em').value.trim(),pw=$('#pw').value;pe.textContent='';
 if(!em||!pw)return pe.textContent='Escribe tu correo y tu contraseña.';
@@ -398,12 +440,15 @@ document.addEventListener('input',e=>{if(e.target.id==='srch')renderMenu()});
 if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search);
 addEventListener('hashchange',route);renderMenu();updBar();route();
 if(sb)sb.auth.signOut({scope:'local'});
+loadCatalog();
 </script>
 <script>try{const P=(k,c)=>EMB[k]?'<img class="'+c+'" src="'+EMB[k]+'" alt="">':'';document.getElementById('hc').innerHTML=P('bibimbap','p1')+P('bubble-taro','p2')+P('tteokbokki','p3')+'<span class="bfb">'+document.querySelector('.brand .logo').outerHTML+'</span>'}catch(e){}</script>
 <script>
-document.addEventListener('scroll',e=>{const w=e.target;if(!w.classList||!w.classList.contains('sw'))return;const i=Math.round(w.scrollLeft/(w.clientWidth||1)),c=w.closest('.card'),sel=c&&c.querySelector('select[data-o]');if(sel&&sel.selectedIndex!==i&&i>=0&&i<sel.options.length)sel.selectedIndex=i;c.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===i))},true);
-document.addEventListener('change',e=>{const t=e.target,c=t.closest&&t.closest('.card'),w=c&&c.querySelector('.sw');if(w&&t.matches('select[data-o]'))w.scrollTo({left:t.selectedIndex*w.clientWidth,behavior:'smooth'})});
-document.addEventListener('click',e=>{const b=e.target.closest('.nv');if(!b)return;const w=b.closest('.ph').querySelector('.sw');w.scrollBy({left:+b.dataset.dir*w.clientWidth,behavior:'smooth'})});
+document.addEventListener('scroll',e=>{const w=e.target;if(!w.classList||!w.classList.contains('sw'))return;const i=Math.round(w.scrollLeft/(w.clientWidth||1)),c=w.closest('.card');
+if(w.dataset.g){const sel=c.querySelector('select[data-o="'+w.dataset.g+'"]');if(sel&&sel.selectedIndex!==i&&i>=0&&i<sel.options.length)sel.selectedIndex=i}
+c.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===i))},true);
+document.addEventListener('change',e=>{const t=e.target,c=t.closest&&t.closest('.card'),w=c&&c.querySelector('.sw');if(w&&w.dataset.g&&t.matches('select[data-o]')&&t.dataset.o===w.dataset.g)w.scrollTo({left:t.selectedIndex*w.clientWidth,behavior:'smooth'})});
+document.addEventListener('click',e=>{const b=e.target.closest('.nv');if(b){const w=b.closest('.ph').querySelector('.sw');w.scrollBy({left:+b.dataset.dir*w.clientWidth,behavior:'smooth'});return}const p=e.target.closest('[data-pub]');if(p)publishAll(p)});
 </script>
 </body>
 </html>
