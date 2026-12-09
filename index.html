@@ -115,7 +115,7 @@ footer{border-top:2px solid var(--ink);padding:18px 0 24px;text-align:center;fon
 <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const SB_URL='https://yatzurlzqgcwaprwtfxw.supabase.co',SB_KEY='sb_publishable_rNCbVOjWHbyBas_2hXoeCg_iSOs-UtI';
@@ -264,7 +264,7 @@ if(d.dec){const l=cart.find(x=>x.key===d.dec);if(--l.q<=0)cart=cart.filter(x=>x!
 if(d.del){cart=cart.filter(l=>l.key!==d.del);refreshCart()}
 if('clr'in d){cart=[];refreshCart()}
 if(t.id==='confirm')confirmOrder();
-if(t.id==='login'){$('#perr').textContent='';if(!sb)return $('#perr').textContent='Sin conexión con el servidor.';sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value}).then(({error})=>{if(error)return $('#perr').textContent='Correo o contraseña incorrectos.';authed=true;loadOrders()})}
+if(t.id==='login')doLogin();
 if(d.tab){tab=d.tab;renderAdmin()}
 if('out'in d){authed=false;if(sb)sb.auth.signOut();location.hash='';}
 if(d.det){const c=S.orders[d.det].code;open[c]=!open[c];renderAdmin()}
@@ -282,7 +282,16 @@ document.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.st!==undefined){const o=S.orders[t.dataset.st],nv=+t.value;sb.from('orders').update({status:nv}).eq('id',o.id).then(({error})=>{if(error)return toast('No se pudo actualizar');o.status=nv;renderAdmin();toast('Estado actualizado')})}
 if(t.name==='md'){mode=t.value;$('#adw').classList.toggle('hid',mode==='Recojo en local');$('#tot').innerHTML=totalsHTML();upPay()}if(t.name==='pm'){pm=t.value;upPay()}if(t.id==='a8')shrink(t.files[0],500,u=>{S.cfg.yapeQR=u;if(save())toast('QR guardado')})});
 function route(){const a=location.hash==='#admin';$('#vClient').classList.toggle('hid',a);$('#vAdmin').classList.toggle('hid',!a);$('#bar').style.visibility=a?'hidden':'';$('#navMode').textContent=a?'Volver al menú':'Acceso empresa';$('#navMode').href=a?'#':'#admin';closeAll();if(a)renderAdmin();window.scrollTo(0,0)}
-async function loadOrders(){if(!authed||!sb)return;const{data,error}=await sb.from('orders').select('*').order('id',{ascending:false});if(error){toast('No se pudieron cargar los pedidos');return}
+async function doLogin(){const pe=$('#perr'),em=$('#em').value.trim(),pw=$('#pw').value;pe.textContent='';
+if(!em||!pw)return pe.textContent='Escribe tu correo y tu contraseña.';
+if(!sb)return pe.textContent='No se cargó el servicio de pedidos. Recarga la página con Ctrl+F5.';
+const b=$('#login');b.disabled=true;b.textContent='Ingresando...';let r;
+try{r=await sb.auth.signInWithPassword({email:em,password:pw})}catch(x){r={error:x}}
+b.disabled=false;b.textContent='Entrar';
+if(r.error){const m=r.error.message||'';return pe.textContent=/Invalid login/i.test(m)?'Correo o contraseña incorrectos.':/not confirmed/i.test(m)?'El usuario no está confirmado en Supabase (usa Auto Confirm User).':'No se pudo entrar: '+m}
+authed=true;loadOrders()}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='em'||e.target.id==='pw'))doLogin()});
+async function loadOrders(){if(!authed||!sb)return;const{data,error}=await sb.from('orders').select('*').order('id',{ascending:false});if(error){S.orders=[];renderAdmin();$('#vAdmin').insertAdjacentHTML('afterbegin','<div class="err">No se pudieron cargar los pedidos: '+esc(error.message)+'</div>');return}
 S.orders=data.map(r=>({id:r.id,code:r.code||'NB-'+String(r.id).padStart(4,'0'),date:new Date(r.created_at).toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'}),name:r.name,phone:r.phone,mode:r.mode,addr:r.addr||'',status:r.status,pm:r.pm,op:r.op||'',paid:r.paid,items:r.items||[],sub:+r.sub,disc:+r.disc,ship:+r.ship,total:+r.total}));
 if(!$('#vAdmin').classList.contains('hid'))renderAdmin()}
 addEventListener('hashchange',route);renderMenu();updBar();route();
