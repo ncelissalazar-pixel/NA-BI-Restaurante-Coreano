@@ -88,12 +88,18 @@ select,input[type=text],input[type=tel],input[type=number],input[type=password],
 .note{font-size:13px;color:var(--mut);background:var(--card);border:1px dashed var(--mut);border-radius:6px;padding:8px 10px;margin:10px 0}
 footer{border-top:2px solid var(--ink);padding:18px 0 24px;text-align:center;font-size:13px;color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-weight:700;z-index:70;opacity:0;pointer-events:none;transition:opacity .2s}.toast.on{opacity:1}
+.cartbtn{position:relative;width:44px;height:44px;border-radius:99px;background:var(--card);color:var(--ink);border:2px solid var(--ink);display:grid;place-items:center;padding:0}
+.cartbtn svg{width:22px;height:22px}
+.cartbtn .n{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:var(--red);color:var(--onred);font-size:12px;font-weight:700;display:none;place-items:center;border:2px solid var(--bg)}
+.cartbtn .n.on{display:grid}
+@media (max-width:420px){.nav .pill{padding:6px 10px;font-size:13px}.brand small{display:none}}
 .hid{display:none!important}
 </style>
 </head>
 <body>
 <header><div class="wrap nav">
 <a class="brand" href="#">NA-BI<small>나비</small></a><span class="sp"></span>
+<button class="cartbtn" id="cartTop" aria-label="Ver mi pedido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8L20 8H6"/></svg><span class="n" id="cartN"></span></button>
 <a class="pill o" id="navMode" href="#admin">Acceso empresa</a>
 </div></header>
 
@@ -168,7 +174,7 @@ ${Object.entries(p.o||{}).map(([k,v])=>`<label>${k}<select data-o="${k}">${v.map
 }
 function addCart(id,opt,q){const key=id+JSON.stringify(opt);const l=cart.find(x=>x.key===key);l?l.q=Math.min(99,l.q+q):cart.push({key,id,opt,q});updBar();toast('Agregado al pedido')}
 const calc=()=>{const sub=cart.reduce((s,l)=>s+unit(l)*l.q,0),c=S.cfg;const disc=sub>0&&c.pct>0&&sub>=c.min?sub*c.pct/100:0;const ship=cart.length&&mode==='Entrega a domicilio'?+c.ship:0;return{sub,disc,ship,total:sub-disc+ship}};
-function updBar(){const n=cart.reduce((s,l)=>s+l.q,0);$('#bar').classList.toggle('on',n>0);$('#barTxt').textContent=n+(n===1?' producto · ':' productos · ')+money(calc().sub)}
+function updBar(){const n=cart.reduce((s,l)=>s+l.q,0);$('#bar').classList.toggle('on',n>0);const cn=$('#cartN');cn.textContent=n>99?'99+':n;cn.classList.toggle('on',n>0);$('#barTxt').textContent=n+(n===1?' producto · ':' productos · ')+money(calc().sub)}
 
 /* ---------- Pedido y datos del cliente ---------- */
 function totalsHTML(){const t=calc(),c=S.cfg;return `<div class="t"><span>Subtotal</span><span>${money(t.sub)}</span></div>
@@ -258,7 +264,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
 if('close'in d)closeAll();
 if(d.cat){cat=d.cat;renderMenu()}
 if(d.add){const c=t.closest('.card'),opt={};c.querySelectorAll('select[data-o]').forEach(s=>opt[s.dataset.o]=s.value);const q=Math.max(1,Math.min(99,parseInt(c.querySelector('.qin').value)||1));addCart(d.add,opt,q);c.querySelector('.qin').value=1}
-if(t.id==='openCart')openCart();
+if(t.id==='openCart'||t.id==='cartTop')openCart();
 if(d.inc){cart.find(l=>l.key===d.inc).q++;refreshCart()}
 if(d.dec){const l=cart.find(x=>x.key===d.dec);if(--l.q<=0)cart=cart.filter(x=>x!==l);refreshCart()}
 if(d.del){cart=cart.filter(l=>l.key!==d.del);refreshCart()}
@@ -281,7 +287,7 @@ if('reset'in d&&confirm('Se restablecerán los productos y ajustes de este naveg
 document.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.st!==undefined){const o=S.orders[t.dataset.st],nv=+t.value;sb.from('orders').update({status:nv}).eq('id',o.id).then(({error})=>{if(error)return toast('No se pudo actualizar');o.status=nv;renderAdmin();toast('Estado actualizado')})}
 if(t.name==='md'){mode=t.value;$('#adw').classList.toggle('hid',mode==='Recojo en local');$('#tot').innerHTML=totalsHTML();upPay()}if(t.name==='pm'){pm=t.value;upPay()}if(t.id==='a8')shrink(t.files[0],500,u=>{S.cfg.yapeQR=u;if(save())toast('QR guardado')})});
-function route(){const a=location.hash==='#admin';$('#vClient').classList.toggle('hid',a);$('#vAdmin').classList.toggle('hid',!a);$('#bar').style.visibility=a?'hidden':'';$('#navMode').textContent=a?'Volver al menú':'Acceso empresa';$('#navMode').href=a?'#':'#admin';closeAll();if(a)renderAdmin();window.scrollTo(0,0)}
+function route(){const a=location.hash==='#admin';$('#vClient').classList.toggle('hid',a);$('#vAdmin').classList.toggle('hid',!a);$('#bar').style.visibility=a?'hidden':'';$('#cartTop').classList.toggle('hid',a);$('#navMode').textContent=a?'Volver al menú':'Acceso empresa';$('#navMode').href=a?'#':'#admin';closeAll();if(a)renderAdmin();window.scrollTo(0,0)}
 async function doLogin(){const pe=$('#perr'),em=$('#em').value.trim(),pw=$('#pw').value;pe.textContent='';
 if(!em||!pw)return pe.textContent='Escribe tu correo y tu contraseña.';
 if(!sb)return pe.textContent='No se cargó el servicio de pedidos. Recarga la página con Ctrl+F5.';
