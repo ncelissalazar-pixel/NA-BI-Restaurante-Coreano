@@ -378,8 +378,9 @@ async function loadOrders(){if(!authed||!sb)return;const{data,error}=await sb.fr
 S.orders=data.map(r=>({id:r.id,code:r.code||'NB-'+String(r.id).padStart(4,'0'),date:new Date(r.created_at).toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'}),name:r.name,phone:r.phone,mode:r.mode,addr:r.addr||'',status:r.status,pm:r.pm,op:r.op||'',paid:r.paid,items:r.items||[],sub:+r.sub,disc:+r.disc,ship:+r.ship,total:+r.total}));
 if(!$('#vAdmin').classList.contains('hid'))renderAdmin()}
 document.addEventListener('input',e=>{if(e.target.id==='srch')renderMenu()});
+if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search);
 addEventListener('hashchange',route);renderMenu();updBar();route();
-if(sb)sb.auth.getSession().then(({data})=>{if(data.session){authed=true;loadOrders()}});
+if(sb)sb.auth.signOut({scope:'local'});
 </script>
 <script>try{const P=(k,c)=>EMB[k]?'<img class="'+c+'" src="'+EMB[k]+'" alt="">':'';document.getElementById('hc').innerHTML=P('bibimbap','p1')+P('bubble-taro','p2')+P('tteokbokki','p3')+'<span class="bfb">'+document.querySelector('.brand .logo').outerHTML+'</span>'}catch(e){}</script>
 </body>
