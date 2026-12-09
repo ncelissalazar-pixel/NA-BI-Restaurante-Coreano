@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PEDIDOS DIGITALES · NA-BI Restaurante Coreano</title>
-<meta name="claude:search" content="Aplicación de pedidos para NA-BI, restaurante coreano de demostración en Huánuco. Los clientes ven el menú, arman su pedido y generan un resumen con mensaje de WhatsApp. La empresa entra con clave al panel para gestionar pedidos, productos y ajustes. Estilo hanji crema con rojo gochujang.">
+<meta name="claude:search" content="Aplicación de pedidos para NA-BI, restaurante coreano de demostración en Huánuco. Los clientes ven el menú, arman su pedido y generan un resumen con mensaje de WhatsApp. La empresa entra con clave al panel para gestionar pedidos, productos y ajustes. Fondo blanco con toques azules, coral, dorado y jade, y una mariposa como logo.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='44' fill='%23C93A19'/%3E%3Cg transform='translate(25 25) scale(.75)'%3E%3Cg fill='white'%3E%3Cellipse cx='60' cy='72' rx='46' ry='28' transform='rotate(32 60 72)'/%3E%3Cellipse cx='140' cy='72' rx='46' ry='28' transform='rotate(-32 140 72)'/%3E%3C/g%3E%3Cg fill='%231B2559'%3E%3Cellipse cx='70' cy='136' rx='34' ry='24' transform='rotate(-40 70 136)'/%3E%3Cellipse cx='130' cy='136' rx='34' ry='24' transform='rotate(40 130 136)'/%3E%3C/g%3E%3Cpath d='M98 78C97 66 94 58 88 50M102 78C103 66 106 58 112 50M97 78 94 172M103 78 106 172' stroke='%23FFF8EF' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3C/g%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f0e4;--card:#fffdf8;--ink:#2a2420;--mut:#7b6f64;--red:#c0271b;--onred:#fff7ea;--grn:#2f6b4a;--line:#e2d6c1;--amb:#b9770e;--blu:#2b5f8f;
+:root{--bg:#FFFFFF;--card:#FFFFFF;--ink:#1B2559;--mut:#525A7E;--red:#C93A19;--onred:#FFFFFF;--grn:#1F7A6B;--line:#DCE4F8;--amb:#9A6200;--blu:#3A4BA0;--gold:#E3A93B;--rosa:#F8D7DA;--cream:#FFF8EF;--sky:#EAF0FF;--blue:#2F4EC4;--onblue:#FFFFFF;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1815;--card:#2a221d;--ink:#f6f0e4;--mut:#bcae9f;--red:#ef5a4a;--onred:#2a100b;--grn:#7cc79b;--line:#443a31;--amb:#e8b34f;--blu:#7fb3e3}}
-:root[data-theme="dark"]{--bg:#1d1815;--card:#2a221d;--ink:#f6f0e4;--mut:#bcae9f;--red:#ef5a4a;--onred:#2a100b;--grn:#7cc79b;--line:#443a31;--amb:#e8b34f;--blu:#7fb3e3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121735;--card:#1B2250;--ink:#FFF8EF;--mut:#B9BEDA;--red:#F26A45;--onred:#10163A;--grn:#5FCDB3;--line:#2E376F;--amb:#E3A93B;--blu:#9AA8FF;--rosa:#4B2A5A;--cream:#1B2250;--sky:#1A2354;--blue:#8FA3FF;--onblue:#10163A}}
+:root[data-theme="dark"]{--bg:#121735;--card:#1B2250;--ink:#FFF8EF;--mut:#B9BEDA;--red:#F26A45;--onred:#10163A;--grn:#5FCDB3;--line:#2E376F;--amb:#E3A93B;--blu:#9AA8FF;--rosa:#4B2A5A;--cream:#1B2250;--sky:#1A2354;--blue:#8FA3FF;--onblue:#10163A}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.5}
 h1,h2,h3{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.1}
@@ -19,14 +21,16 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
 header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--ink)}
 .nav{display:flex;align-items:center;height:60px;gap:12px}
-.brand{font-family:"Black Han Sans",sans-serif;font-size:26px;color:var(--red);text-decoration:none;letter-spacing:1px}
+.brand{font-family:"Black Han Sans",sans-serif;font-size:26px;color:var(--ink);text-decoration:none;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.brand .dash{color:var(--red)}
+.logo{width:40px;height:40px;flex:none}.logo .a{fill:var(--red)}.logo .b{fill:var(--ink)}.logo path{stroke:var(--ink);stroke-width:4;stroke-linecap:round;fill:none}
 .brand small{font-size:15px;color:var(--ink);margin-left:6px}
 .nav .sp{flex:1}
 .pill{background:var(--red);color:var(--onred);border-radius:99px;padding:8px 16px;font-weight:700;text-decoration:none;display:inline-block}
 .pill.o{background:transparent;color:var(--red);border:2px solid var(--red)}
 .pill.g{background:var(--grn);color:var(--bg)}
 .hero{padding:30px 0 10px}
-.hero h1{font-size:clamp(40px,9vw,76px);color:var(--red)}
+.hero h1{font-size:clamp(40px,9vw,76px);color:var(--ink)}
 .hero p{max-width:52ch;color:var(--mut);margin:10px 0 0}
 .seal{display:inline-block;border:2px solid var(--ink);padding:2px 10px;font-size:13px;font-weight:700;margin-bottom:10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 14px}
@@ -51,7 +55,7 @@ select,input[type=text],input[type=tel],input[type=number],input[type=password],
 .add:disabled{background:var(--line);color:var(--mut);cursor:not-allowed}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);display:none;justify-content:space-between;align-items:center;gap:10px}
 .bar.on{display:flex}.bar button{background:var(--red);color:var(--onred);border-radius:99px;padding:10px 20px;font-weight:700}
-.ov{position:fixed;inset:0;background:rgba(20,10,5,.55);z-index:40;display:none}.ov.on{display:block}
+.ov{position:fixed;inset:0;background:rgba(16,22,58,.55);z-index:40;display:none}.ov.on{display:block}
 .drawer,.modal{position:fixed;z-index:50;background:var(--bg);display:none;overflow:auto}
 .drawer{top:0;right:0;bottom:0;width:min(440px,100%);padding:0 0 env(safe-area-inset-bottom,0px)}
 .modal{left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 24px));max-height:92%;border:3px solid var(--ink);border-radius:8px}
@@ -93,20 +97,91 @@ footer{border-top:2px solid var(--ink);padding:18px 0 24px;text-align:center;fon
 .cartbtn .n{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:var(--red);color:var(--onred);font-size:12px;font-weight:700;display:none;place-items:center;border:2px solid var(--bg)}
 .cartbtn .n.on{display:grid}
 @media (max-width:420px){.nav .pill{padding:6px 10px;font-size:13px}.brand small{display:none}}
+.tag.r{left:auto;right:8px;background:var(--gold);color:#1B2559}
+.srch{margin-top:16px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:16px 0 4px}
+.stp{background:var(--card);border:2px solid var(--line);border-radius:6px;padding:10px 12px;font-size:14px}
+.stp b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:22px;color:var(--red);margin-right:6px}
+.promo{display:inline-block;background:var(--grn);color:var(--bg);border-radius:99px;padding:5px 14px;font-size:13px;font-weight:700;margin-top:12px}
+.cartbtn.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.cartbtn.bump{animation:none}}
+header{border-bottom:3px solid var(--blue);box-shadow:0 4px 14px rgba(27,37,89,.08)}
+.pill.o{color:var(--blue);border-color:var(--blue)}
+.dh{border-bottom:3px solid var(--blue)}
+.seal{background:var(--bg);border-color:var(--blue);color:var(--blue);border-radius:99px;padding:3px 12px}
+.hero{position:relative;overflow:hidden;background:var(--sky);border-radius:20px;padding:26px 22px 22px;margin-top:16px}
+.hero>:not(.wm){position:relative;z-index:1}
+.hero::before{content:"";position:absolute;right:-50px;top:-60px;width:200px;height:200px;border-radius:50%;background:var(--rosa)}
+.hero::after{content:"";position:absolute;right:110px;top:150px;width:70px;height:70px;border-radius:50%;background:var(--gold);opacity:.6}
+.hero .wm{position:absolute;right:26px;top:22px;width:min(34%,230px);height:auto;aspect-ratio:1;z-index:0}
+.hero .wm .b{fill:var(--blue)}
+@media (min-width:700px){.hero h1,.hero p{max-width:58%}}
+@media (max-width:699px){.hero .wm,.hero::after{display:none}.hero::before{width:130px;height:130px}}
+.stp{background:var(--bg)}
+.stp b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--bg);font-size:16px;margin-right:8px;vertical-align:middle}
+.stp:nth-child(1) b{background:var(--red)}.stp:nth-child(2) b{background:var(--blue)}.stp:nth-child(3) b{background:var(--grn)}
+.sec{font-size:34px;margin:26px 0 0}
+.sec::after{content:"";display:block;width:72px;height:5px;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--gold),var(--blue));margin-top:8px}
+.srch{margin-top:12px;border-radius:99px;padding:11px 16px}
+.chip:hover{border-color:var(--blue)}
+.chip[aria-pressed="true"]{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+.card{border-radius:14px;box-shadow:0 2px 8px rgba(27,37,89,.06);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(27,37,89,.14)}
+.cb .c[data-k="0"]{color:var(--red)}.cb .c[data-k="1"]{color:var(--amb)}.cb .c[data-k="2"]{color:var(--blue)}.cb .c[data-k="3"]{color:var(--grn)}
+.bar{border-radius:16px 16px 0 0}
+footer{border-top:0;background:var(--ink);color:var(--bg);margin-top:24px}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 .hid{display:none!important}
+</style>
+<style>
+/* ===== Rediseño visual: fondo blanco, toques índigo y paleta NA-BI ===== */
+header{border-bottom:1px solid var(--line);box-shadow:none}
+header::before{content:"";display:block;height:5px;background:linear-gradient(90deg,var(--red) 0 34%,var(--gold) 34% 56%,var(--grn) 56% 78%,var(--blue) 78%)}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:26px;padding:30px;margin-top:18px;overflow:hidden;position:relative}
+.hero::before{right:-70px;top:-90px;width:270px;height:270px;background:var(--rosa);opacity:1}
+.hero::after{display:none}
+.hero h1,.hero p{max-width:none}
+.hero h1{font-size:clamp(34px,5.6vw,58px)}
+.hero .cta{margin-top:16px}
+.hc{position:relative;aspect-ratio:1/1;width:100%;max-width:380px;justify-self:center}
+.hc::before{content:"";position:absolute;left:34%;top:-3%;width:15%;aspect-ratio:1;border-radius:50%;background:var(--gold)}
+.hc img{position:absolute;object-fit:cover;border-radius:50%;border:6px solid var(--bg);box-shadow:0 12px 26px rgba(27,37,89,.22)}
+.hc .p1{width:68%;height:68%;left:0;top:8%}
+.hc .p2{width:46%;height:46%;right:0;top:0}
+.hc .p3{width:44%;height:44%;right:5%;bottom:0}
+.hc .bfb{position:absolute;left:10%;bottom:2%;width:23%;aspect-ratio:1;background:var(--bg);border:3px solid var(--line);border-radius:50%;display:grid;place-items:center;padding:11px}
+.hc .bfb svg{width:100%;height:100%}
+@media (max-width:700px){.hero{grid-template-columns:1fr;padding:22px}.hc{max-width:290px}.hero::before{width:170px;height:170px;right:-60px;top:-70px}}
+.steps{margin:16px 0 4px}
+.stp{background:var(--cream);border:0;border-radius:14px;padding:12px 14px}
+.sec{scroll-margin-top:84px}
+.chip{background:var(--rosa);border-color:var(--rosa);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.card{border-radius:18px;border:2px solid var(--line);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(27,37,89,.13)}
+.cb b.pr{font-size:24px}
+input.qin{width:70px;text-align:center}
+.add{border-radius:12px;white-space:nowrap;font-size:14px}
+footer{background:var(--ink);color:var(--bg);border-top:0;margin-top:34px;padding:26px 0}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap nav">
-<a class="brand" href="#">NA-BI<small>나비</small></a><span class="sp"></span>
+<a class="brand" href="#" aria-label="NA-BI, ir al inicio"><svg class="logo" viewBox="0 0 200 200" aria-hidden="true"><g class="a"><ellipse cx="60" cy="72" rx="46" ry="28" transform="rotate(32 60 72)"/><ellipse cx="140" cy="72" rx="46" ry="28" transform="rotate(-32 140 72)"/></g><g class="b"><ellipse cx="70" cy="136" rx="34" ry="24" transform="rotate(-40 70 136)"/><ellipse cx="130" cy="136" rx="34" ry="24" transform="rotate(40 130 136)"/></g><path d="M98 78C97 66 94 58 88 50M102 78C103 66 106 58 112 50M97 78 94 172M103 78 106 172"/></svg><span>NA<span class="dash">-</span>BI</span><small>나비</small></a><span class="sp"></span>
 <button class="cartbtn" id="cartTop" aria-label="Ver mi pedido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8L20 8H6"/></svg><span class="n" id="cartN"></span></button>
 <a class="pill o" id="navMode" href="#admin">Acceso empresa</a>
 </div></header>
 
 <main class="wrap" id="vClient">
-<div class="hero"><span class="seal">PEDIDOS DIGITALES · DEMO</span>
-<h1>Comida coreana, pedida en un minuto</h1>
-<p>NA-BI Restaurante Coreano, Huánuco. Elige tus platos, escribe cuántos quieres y envía tu pedido. El total se calcula solo.</p></div>
+<div class="hero"><div class="ht"><span class="seal">PEDIDOS DIGITALES · DEMO</span>
+<h1>Comida coreana, pedida en <span style="color:var(--red)">un minuto</span></h1>
+<p>NA-BI Restaurante Coreano, Huánuco. Elige tus platos, escribe cuántos quieres y envía tu pedido. El total se calcula solo.</p><span class="promo" id="promo"></span>
+<div class="cta"><button class="pill" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Ver el menú</button></div></div><div class="hc" id="hc" aria-hidden="true"></div></div>
+<div class="steps"><div class="stp"><b>1</b>Elige tus platos</div><div class="stp"><b>2</b>Paga con Yape o al recibir</div><div class="stp"><b>3</b>Confirma y envía tu pedido por WhatsApp</div></div>
+<h2 class="sec" id="menu">Nuestro menú</h2>
+<input type="text" class="srch" id="srch" placeholder="Buscar platos: bibimbap, bubble tea, corn dog..." aria-label="Buscar en el menú">
 <div class="chips" id="chips"></div>
 <div class="grid" id="grid"></div>
 </main>
@@ -129,6 +204,8 @@ let sb=null;try{sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const money=n=>'S/ '+(+n).toFixed(2);
 const CATS=['Comida coreana','Corn dogs','Bebidas','Postres'];
+const EM={'Todos':'🍽️','Comida coreana':'🍜','Corn dogs':'🌭','Bebidas':'🧋','Postres':'🍧'},POP=[1,4,7,10];
+const nz=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const CD={Relleno:[['Mozzarella',0],['Salchicha',0],['Mitad y mitad',2]],Cobertura:[['Clásica',0],['Papa en cubos',2],['Panko crocante',1],['Ramen triturado',3]]};
 const DEF={seq:1,cfg:{ship:5,pct:10,min:80,wa:'51999000111',pin:'1234',yapeNum:'999000111',yapeName:'NA-BI Restaurante (demo)',yapeQR:''},orders:[],products:[
 {id:1,n:'Bibimbap',d:'Arroz con verduras salteadas, carne, huevo y salsa gochujang.',p:28,c:'Comida coreana',av:1},
@@ -163,16 +240,16 @@ $('#ov').onclick=closeAll;document.addEventListener('keydown',e=>{if(e.key==='Es
 
 /* ---------- Menú del cliente ---------- */
 function unit(l){const p=prod(l.id);return p.p+Object.entries(l.opt||{}).reduce((s,[k,v])=>s+((p.o?.[k]||[]).find(x=>x[0]===v)?.[1]||0),0)}
-function renderMenu(){
-$('#chips').innerHTML=['Todos',...CATS].map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${c===cat}">${c}</button>`).join('');
-const L=S.products.filter(p=>cat==='Todos'||p.c===cat);
-$('#grid').innerHTML=L.length?L.map(p=>`<article class="card ${p.av?'':'off'}" data-id="${p.id}"><div class="ph"><span>Foto pendiente</span>${p.img?`<img src="${esc(im(p))}" alt="${esc(p.n)}" loading="lazy" onerror="this.remove()">`:''}<span class="tag ${p.av?'':'x'}">${p.av?'Disponible':'Agotado'}</span></div>
-<div class="cb"><span class="c">${esc(p.c)}</span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p>
+function renderMenu(){const cf=S.cfg;$('#promo').textContent=(cf.pct>0?cf.pct+'% de descuento desde '+money(cf.min)+' · ':'')+'Envío '+money(cf.ship)+' · Recojo en local gratis';
+$('#chips').innerHTML=['Todos',...CATS].map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${c===cat}">${EM[c]||'🍽️'} ${c}</button>`).join('');
+const q=nz(($('#srch')?.value||'').trim());const L=S.products.filter(p=>(cat==='Todos'||p.c===cat)&&(!q||nz(p.n+' '+p.d).includes(q)));
+$('#grid').innerHTML=L.length?L.map(p=>`<article class="card ${p.av?'':'off'}" data-id="${p.id}"><div class="ph"><span>Foto pendiente</span>${p.img?`<img src="${esc(im(p))}" alt="${esc(p.n)}" loading="lazy" onerror="this.remove()">`:''}<span class="tag ${p.av?'':'x'}">${p.av?'Disponible':'Agotado'}</span>${POP.includes(p.id)&&p.av?'<span class="tag r">Recomendado</span>':''}</div>
+<div class="cb"><span class="c" data-k="${CATS.indexOf(p.c)}">${esc(p.c)}</span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p>
 ${Object.entries(p.o||{}).map(([k,v])=>`<label>${k}<select data-o="${k}">${v.map(x=>`<option value="${esc(x[0])}">${esc(x[0])}${x[1]?' (+'+money(x[1])+')':''}</option>`).join('')}</select></label>`).join('')}
 <b class="pr">${money(p.p)}</b>
-<div class="row"><input class="qin" type="number" min="1" max="99" value="1" aria-label="Cantidad"><button class="add" data-add="${p.id}" ${p.av?'':'disabled'}>${p.av?'Agregar al pedido':'No disponible'}</button></div></div></article>`).join(''):'<p>No hay productos en esta categoría.</p>';
+<div class="row"><input class="qin" type="number" min="1" max="99" value="1" aria-label="Cantidad"><button class="add" data-add="${p.id}" ${p.av?'':'disabled'}>${p.av?'Agregar al pedido':'No disponible'}</button></div></div></article>`).join(''):'<p>No encontramos platos con esa búsqueda.</p>';
 }
-function addCart(id,opt,q){const key=id+JSON.stringify(opt);const l=cart.find(x=>x.key===key);l?l.q=Math.min(99,l.q+q):cart.push({key,id,opt,q});updBar();toast('Agregado al pedido')}
+function addCart(id,opt,q){const key=id+JSON.stringify(opt);const l=cart.find(x=>x.key===key);l?l.q=Math.min(99,l.q+q):cart.push({key,id,opt,q});updBar();const ct=$('#cartTop');ct.classList.remove('bump');void ct.offsetWidth;ct.classList.add('bump');toast('Agregado al pedido')}
 const calc=()=>{const sub=cart.reduce((s,l)=>s+unit(l)*l.q,0),c=S.cfg;const disc=sub>0&&c.pct>0&&sub>=c.min?sub*c.pct/100:0;const ship=cart.length&&mode==='Entrega a domicilio'?+c.ship:0;return{sub,disc,ship,total:sub-disc+ship}};
 function updBar(){const n=cart.reduce((s,l)=>s+l.q,0);$('#bar').classList.toggle('on',n>0);const cn=$('#cartN');cn.textContent=n>99?'99+':n;cn.classList.toggle('on',n>0);$('#barTxt').textContent=n+(n===1?' producto · ':' productos · ')+money(calc().sub)}
 
@@ -300,8 +377,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='em'|
 async function loadOrders(){if(!authed||!sb)return;const{data,error}=await sb.from('orders').select('*').order('id',{ascending:false});if(error){S.orders=[];renderAdmin();$('#vAdmin').insertAdjacentHTML('afterbegin','<div class="err">No se pudieron cargar los pedidos: '+esc(error.message)+'</div>');return}
 S.orders=data.map(r=>({id:r.id,code:r.code||'NB-'+String(r.id).padStart(4,'0'),date:new Date(r.created_at).toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'}),name:r.name,phone:r.phone,mode:r.mode,addr:r.addr||'',status:r.status,pm:r.pm,op:r.op||'',paid:r.paid,items:r.items||[],sub:+r.sub,disc:+r.disc,ship:+r.ship,total:+r.total}));
 if(!$('#vAdmin').classList.contains('hid'))renderAdmin()}
+document.addEventListener('input',e=>{if(e.target.id==='srch')renderMenu()});
 addEventListener('hashchange',route);renderMenu();updBar();route();
 if(sb)sb.auth.getSession().then(({data})=>{if(data.session){authed=true;loadOrders()}});
 </script>
+<script>try{const P=(k,c)=>EMB[k]?'<img class="'+c+'" src="'+EMB[k]+'" alt="">':'';document.getElementById('hc').innerHTML=P('bibimbap','p1')+P('bubble-taro','p2')+P('tteokbokki','p3')+'<span class="bfb">'+document.querySelector('.brand .logo').outerHTML+'</span>'}catch(e){}</script>
 </body>
 </html>
